@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Desvie dos Blocos</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #111; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let player = {
+  x: canvas.width / 4,
+  y: canvas.height - 100,
+  size: 40,
+  side: "left"
+};
+
+let obstacles = [];
+let score = 0;
+
+function spawnObstacle() {
+  obstacles.push({
+    x: Math.random() > 0.5 ? canvas.width / 4 : canvas.width * 3/4,
+    y: -50,
+    size: 40
+  });
+}
+
+setInterval(spawnObstacle, 800);
+
+document.addEventListener("touchstart", () => {
+  toggleSide();
+});
+document.addEventListener("click", () => {
+  toggleSide();
+});
+
+function toggleSide() {
+  if (player.side === "left") {
+    player.side = "right";
+    player.x = canvas.width * 3/4;
+  } else {
+    player.side = "left";
+    player.x = canvas.width / 4;
+  }
+}
+
+function update() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // player
+  ctx.fillStyle = "cyan";
+  ctx.fillRect(player.x - player.size/2, player.y, player.size, player.size);
+
+  // obstacles
+  ctx.fillStyle = "red";
+  for (let i = 0; i < obstacles.length; i++) {
+    let o = obstacles[i];
+    o.y += 5;
+
+    ctx.fillRect(o.x - o.size/2, o.y, o.size, o.size);
+
+    // colisão
+    if (
+      o.x === player.x &&
+      o.y + o.size > player.y &&
+      o.y < player.y + player.size
+    ) {
+      alert("Game Over! Pontos: " + score);
+      document.location.reload();
+    }
+
+    // passou
+    if (o.y > canvas.height) {
+      obstacles.splice(i, 1);
+      score++;
+    }
+  }
+
+  // score
+  ctx.fillStyle = "white";
+  ctx.font = "20px Arial";
+  ctx.fillText("Pontos: " + score, 20, 40);
+
+  requestAnimationFrame(update);
+}
+
+update();
+</script>
+</body>
+</html>
